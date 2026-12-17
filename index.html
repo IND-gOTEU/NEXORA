@@ -133,9 +133,63 @@ function setAuthMode(m){let reg=m==='register';document.getElementById('authActi
 const SUPABASE_URL='https://hfklgepyjhcwbujuucxe.supabase.co',SUPABASE_ANON_KEY='sb_publishable_N6igW3LqAvplFj9LCbCA3w_HIUA_zwx';let sb=null,currentUser=null;if(window.supabase&&SUPABASE_URL.startsWith('https://')){try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY)}catch(e){}}
 async function emailLogin(){let email=document.getElementById('emailInput').value.trim().toLowerCase(),password=document.getElementById('passwordInput').value,m=document.getElementById('authMessage');if(!email||!password){m.textContent='Имэйл болон нууц үгээ оруулна уу.';return}if(!email.endsWith('@student.humanities.mn')){m.textContent='Зөвхөн @student.humanities.mn имэйл ашиглана уу.';return}if(!sb){m.textContent='Нэвтрэлтийн сервер холбогдоогүй байна. Зочин горим ашиглаж болно.';return}m.textContent='Нэвтэрч байна...';let{data,error}=await sb.auth.signInWithPassword({email,password});if(error)m.textContent=error.message;else{currentUser=data.user;await loadCloudProgress();document.getElementById('authScreen').classList.add('hide');document.getElementById('userLabel').textContent=email;document.getElementById('loginOpen').classList.add('hide');document.getElementById('logoutBtn').classList.remove('hide');renderProfile()}}
 async function emailRegister(){let email=document.getElementById('emailInput').value.trim().toLowerCase(),password=document.getElementById('passwordInput').value,m=document.getElementById('authMessage');if(!email.endsWith('@student.humanities.mn')){m.textContent='Зөвхөн @student.humanities.mn имэйл ашиглана уу.';return}if(password.length<6){m.textContent='Нууц үг хамгийн багадаа 6 тэмдэгт байна.';return}if(!sb){m.textContent='Бүртгэлийн сервер холбогдоогүй байна.';return}m.textContent='Бүртгэж байна...';let{data,error}=await sb.auth.signUp({email,password});if(error)m.textContent=error.message;else m.textContent=data.session?'Бүртгэл амжилттай.':'Имэйлээ шалгаж баталгаажуулна уу.'}
-async function googleLogin(){let m=document.getElementById('authMessage');if(!sb){m.textContent='Google нэвтрэлт холбогдоогүй байна.';return}let{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});if(error)m.textContent=error.message}
+async function googleLogin(){
+  let m = document.getElementById('authMessage');
+  if(!sb){
+    m.textContent = 'Google нэвтрэлт холбогдоогүй байна (Supabase клиент үүссэнгүй).';
+    return;
+  }
+  m.textContent = 'Google рүү шилжиж байна...';
+  let { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: window.location.origin + window.location.pathname
+    }
+  });
+  if(error) m.textContent = 'Google нэвтрэлтийн алдаа: ' + error.message;
+}
 function continueGuest(){document.getElementById('authScreen').classList.add('hide');document.getElementById('userLabel').textContent='Зочин горим';toast('Академид тавтай морил!')}
 function openAuth(){document.getElementById('authScreen').classList.remove('hide')}async function logout(){if(sb)await sb.auth.signOut();currentUser=null;document.getElementById('authScreen').classList.remove('hide');document.getElementById('loginOpen').classList.remove('hide');document.getElementById('logoutBtn').classList.add('hide');document.getElementById('userLabel').textContent='Зочин горим'}
-async function initAuth(){if(!sb)return;try{let{data:{session}}=await sb.auth.getSession();if(session?.user){currentUser=session.user;await loadCloudProgress();document.getElementById('authScreen').classList.add('hide');document.getElementById('userLabel').textContent=currentUser.email;document.getElementById('loginOpen').classList.add('hide');document.getElementById('logoutBtn').classList.remove('hide');renderProfile()}sb.auth.onAuthStateChange((_e,s)=>{if(s?.user){currentUser=s.user;loadCloudProgress().catch(console.warn);document.getElementById('authScreen').classList.add('hide');document.getElementById('userLabel').textContent=s.user.email;document.getElementById('loginOpen').classList.add('hide');document.getElementById('logoutBtn').classList.remove('hide')}})}catch(e){}}
+async function initAuth(){
+  let m = document.getElementById('authMessage');
+  if(!sb){
+    console.error('Supabase клиент үүссэнгүй. URL болон Key-ээ шалгана уу.');
+    if(m) m.textContent = 'Сервертэй холбогдож чадсангүй.';
+    return;
+  }
+
+  function applySession(user){
+    currentUser = user;
+    document.getElementById('authScreen').classList.add('hide');
+    document.getElementById('userLabel').textContent = user.email;
+    document.getElementById('loginOpen').classList.add('hide');
+    document.getElementById('logoutBtn').classList.remove('hide');
+    loadCloudProgress().catch(err => console.warn('Cloud load алдаа:', err));
+    renderProfile();
+  }
+
+  try {
+    // 1. Эхлээд URL-аас буцаж ирсэн нэвтрэлтийн өгөгдлийг хүлээнэ
+    sb.auth.onAuthStateChange((_event, session) => {
+      if(session?.user){
+        applySession(session.user);
+      }
+    });
+
+    // 2. Одоо байгаа session-ийг шалгана
+    let { data: { session }, error } = await sb.auth.getSession();
+    if(error){
+      console.error('Session алдаа:', error);
+      if(m) m.textContent = 'Нэвтрэлт баталгаажуулахад алдаа гарлаа: ' + error.message;
+      return;
+    }
+    if(session?.user){
+      applySession(session.user);
+    }
+  } catch(e){
+    console.error('initAuth алдаа:', e);
+    if(m) m.textContent = 'Алдаа: ' + e.message;
+  }
+}
 renderAll();renderProfile();initAuth();document.getElementById('lessonModal').addEventListener('click',e=>{if(e.target.id==='lessonModal')closeLesson()});
 </script></body></html>
