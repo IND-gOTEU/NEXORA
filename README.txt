@@ -1,37 +1,18 @@
-SPSS QUEST · ANIME ACADEMY (New Curriculum)
+NEXORA — Supabase-connected build
 
-DEPLOY
-1. ZIP-ийг задлаад SPSS_QUEST_ANIME_ACADEMY хавтсыг бүхэлд нь hosting руу байршуулна.
-2. index.html-ийг нээнэ. assets/ болон materials/ хавтас index.html-тэй нэг түвшинд байх ёстой.
-3. Vercel дээр deploy хийхдээ энэ хавтасны агуулгыг project root болгон байршуулна.
+1. Supabase Dashboard > SQL Editor > New query.
+2. Open and copy all of supabase/nexora_setup.sql, paste it into SQL Editor, and click Run.
+3. Supabase Authentication > URL Configuration:
+   Site URL = your real Vercel URL (e.g. https://nexora-....vercel.app)
+   Redirect URLs = same URL followed by /**
+4. This static HTML app uses the Supabase project URL and publishable key configured in index.html.
+5. Upload the CONTENTS of this folder (index.html, assets/, materials/, supabase/) to the GitHub repository root. Do not upload the ZIP file itself.
+6. Vercel will redeploy automatically after the GitHub commit.
 
-СИСТЕМИЙН БҮТЭЦ
-- 10 шинэ сургалтын ертөнц
-- 30 хичээл (ойлголт, гол санаа, жишээ/санамж)
-- 10 бүлгийн сорил (тус бүр 5 асуулт; 4 зөв хариултаар тэнцэнэ)
-- 2 Boss Battle (Midterm 50 XP, Final 50 XP)
-- 1 Capstone Trial (10 асуулт, 80% зөв бол 100 XP)
-- XP, Rank, цом, ахицын dashboard
-- Хичээл/сорил/boss шагналыг нэг удаа олгоно; давтан оролдоход XP нэмэгдэхгүй
+Features wired: email/password auth, cloud progress/profile sync, XP leaderboard, avatar upload to Supabase Storage.
 
-XP ТООЦОО
-- 30 хичээл × 20 XP = 600 XP
-- 10 бүлгийн сорил × 40 XP = 400 XP
-- 2 Boss Battle × 50 XP = 100 XP
-- Capstone Trial = 100 XP
-- Нийт боломжит XP = 1200 XP
-- Алтан цомын босго = 960 XP (1200 × 80%)
-
-АГУУЛГА
-Хөтөлбөр нь хэрэглэгчийн өгсөн 10 PDF материалын сэдвүүдэд тулгуурлан шинэчлэн найруулсан. Dinolingo-ийн текст, зураг, аудиог хуулбарлаагүй. PDF эхүүд materials/ хавтсанд хэвээр үлдсэн.
-
-НЭВТРЭЛТ БА АХИЦ
-Эх ZIP-д байсан Supabase project тохиргоог хадгалсан. Зочны горимын ахиц localStorage-д хадгалагдана. Supabase Auth нь тухайн төслийн тохиргооноос хамаарна. Одоогийн хувилбарын сургалтын ахиц localStorage-д хадгалагдана; cloud-д XP/progress sync нэмэх бол Supabase хүснэгтийн schema болон RLS-г шалгаж тусад нь холбох шаардлагатай.
-
-
-ШИНЭЧЛЭЛ (Student League / 2 бүлэг)
-- Сорилын 10 үе шатыг 2 бүлэгт хуваасан (бүлэг тус бүр 5 үе шат).
-- Үе шат бүр 5 асуулттай; 4 зөв хариулбал тэнцэнэ.
-- I бүлгийн 5 сорилыг бүгдийг давсны дараа Student League эрх нээгдэнэ.
-- Профайл дээр дэлгэцийн нэр болон 2 MB хүртэлх зураг солих боломжтой.
-- Анхаарах нь: одоогийн ахиц localStorage-д хадгалагдана. Бодит олон хэрэглэгчийн чансааг ажиллуулахын тулд Supabase-д XP/progress хүснэгт, RLS болон realtime/leaderboard query-г тусад нь холбох шаардлагатай.
+Important:
+- Never put a Supabase secret/service_role key in browser code or GitHub.
+- The app retains its existing student email domain restriction (@student.humanities.mn).
+- Student progress can be edited by its owner; public leaderboard rows are readable by authenticated users.
+- Guest progress remains local to that browser and is not included in the shared leaderboard.
